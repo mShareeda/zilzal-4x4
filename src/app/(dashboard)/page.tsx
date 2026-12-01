@@ -14,11 +14,13 @@ export const metadata = { title: "Overview · Zilzal Off Road" };
 
 export default async function OverviewPage() {
   const member = await requireMember();
+  const isAdmin = member.role === "admin";
   const supabase = await createClient();
   const [{ data: settings }, { count: teamCount }, { data: activity }, { data: columnRows }, { data: taskRows }, { data: upcoming }, { data: nextMeetings }] = await Promise.all([
     supabase.from("event_settings").select("*").eq("id", 1).maybeSingle<EventSettings>(),
     supabase.from("members").select("id", { count: "exact", head: true }),
-    supabase.from("activity_log").select("*").order("created_at", { ascending: false }).limit(15),
+    // Recent updates are for admins only. The database enforces this too; skipping the query just saves a round trip.
+    isAdmin ? supabase.from("activity_log").select("*").order("created_at", { ascending: false }).limit(15) : Promise.resolve({ data: [] as ActivityEntry[] }),
     supabase.from("board_columns").select("id, is_done"),
     supabase.from("tasks").select("id, title, column_id, priority, due_date, assignee_id"),
     supabase.from("schedule_items").select("id, title, start_date, end_date").eq("kind", "milestone").eq("is_done", false).order("start_date").limit(4),
@@ -164,11 +166,14 @@ export default async function OverviewPage() {
         </section>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-stone-200 bg-white p-5 lg:col-span-2 dark:border-stone-800 dark:bg-stone-900">
-          <h2 className="mb-4 font-semibold">Recent updates</h2>
-          <ActivityFeed initial={(activity ?? []) as ActivityEntry[]} />
-        </section>
+      <div className={`grid gap-6 ${isAdmin ? "lg:grid-cols-3" : ""}`}>
+        {isAdmin && (
+          <section className="rounded-2xl border border-stone-200 bg-white p-5 lg:col-span-2 dark:border-stone-800 dark:bg-stone-900">
+            <h2 className="mb-1 font-semibold">Recent updates</h2>
+            <p className="mb-4 text-xs text-stone-500">Only admins can see this.</p>
+            <ActivityFeed initial={(activity ?? []) as ActivityEntry[]} />
+          </section>
+        )}
         <section className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
           <h2 className="mb-4 font-semibold">Workspace</h2>
           <ul className="space-y-1">
