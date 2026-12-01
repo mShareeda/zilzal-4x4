@@ -16,7 +16,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/tasks", label: "Tasks", icon: ListChecks },
   { href: "/kanban", label: "Kanban", icon: KanbanSquare },
-  { href: "/schedule", label: "Schedule", icon: CalendarClock, phase: 3 },
+  { href: "/schedule", label: "Schedule", icon: CalendarClock },
   { href: "/meetings", label: "Meetings", icon: NotebookPen, phase: 4 },
   { href: "/documents", label: "Documents", icon: FolderOpen, phase: 5 },
 ];

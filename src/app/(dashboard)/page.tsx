@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActivityEntry, BoardColumn, EventSettings } from "@/lib/types";
 import { PRIORITY_RANK } from "@/lib/tasks";
 import { DueBadge, PriorityBadge } from "@/components/task-badges";
+import { formatDateRange, relativeDays } from "@/lib/schedule";
 import { Countdown } from "@/components/countdown";
 import { ActivityFeed } from "@/components/activity-feed";
 import { NAV_ITEMS } from "@/components/nav-items";
@@ -14,12 +15,13 @@ export const metadata = { title: "Overview · Zilzal Off Road" };
 export default async function OverviewPage() {
   const member = await requireMember();
   const supabase = await createClient();
-  const [{ data: settings }, { count: teamCount }, { data: activity }, { data: columnRows }, { data: taskRows }] = await Promise.all([
+  const [{ data: settings }, { count: teamCount }, { data: activity }, { data: columnRows }, { data: taskRows }, { data: upcoming }] = await Promise.all([
     supabase.from("event_settings").select("*").eq("id", 1).maybeSingle<EventSettings>(),
     supabase.from("members").select("id", { count: "exact", head: true }),
     supabase.from("activity_log").select("*").order("created_at", { ascending: false }).limit(15),
     supabase.from("board_columns").select("id, is_done"),
     supabase.from("tasks").select("id, title, column_id, priority, due_date, assignee_id"),
+    supabase.from("schedule_items").select("id, title, start_date, end_date").eq("kind", "milestone").eq("is_done", false).order("start_date").limit(4),
   ]);
 
   const doneColumns = new Set(((columnRows ?? []) as Pick<BoardColumn, "id" | "is_done">[]).filter((c) => c.is_done).map((c) => c.id));
@@ -114,6 +116,26 @@ export default async function OverviewPage() {
                 <Link href="/tasks" className="min-w-0 flex-1 truncate font-medium hover:underline">{t.title}</Link>
                 <PriorityBadge priority={t.priority} />
                 <DueBadge due={t.due_date} done={false} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-semibold">Upcoming milestones</h2>
+          <Link href="/schedule" className="text-sm text-amber-600 hover:underline">Open schedule</Link>
+        </div>
+        {(upcoming ?? []).length === 0 ? (
+          <p className="text-sm text-stone-500">No open milestones. Add them on the Schedule page.</p>
+        ) : (
+          <ul className="divide-y divide-stone-200 dark:divide-stone-800">
+            {(upcoming ?? []).map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+                <span className="w-20 shrink-0 tabular-nums text-stone-500">{formatDateRange(m.start_date, m.end_date)}</span>
+                <Link href="/schedule" className="min-w-0 flex-1 truncate font-medium hover:underline">{m.title}</Link>
+                <span className={`text-xs ${(m.end_date ?? m.start_date) < today ? "font-medium text-red-600" : "text-stone-500"}`}>{relativeDays(today, m.start_date)}</span>
               </li>
             ))}
           </ul>

@@ -71,3 +71,22 @@ export type Task = {
 };
 
 export type TeamMember = Pick<Member, "id" | "email" | "full_name" | "avatar_url">;
+
+export type ScheduleKind = "milestone" | "run_of_show";
+
+export type ScheduleItem = {
+  id: string;
+  kind: ScheduleKind;
+  title: string;
+  description: string | null;
+  start_date: string; // YYYY-MM-DD
+  end_date: string | null; // milestones only
+  start_time: string | null; // "HH:MM:SS" (run of show only)
+  end_time: string | null;
+  location: string | null;
+  owner_id: string | null;
+  is_done: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};

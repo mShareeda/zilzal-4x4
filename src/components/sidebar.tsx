@@ -62,12 +62,12 @@ export function Sidebar({ eventName }: { eventName: string }) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fixed left-4 top-3.5 z-30 rounded-lg p-2 text-stone-700 hover:bg-stone-200 lg:hidden dark:text-stone-200 dark:hover:bg-stone-800"
+        className="fixed left-4 top-3.5 z-30 rounded-lg p-2 print:hidden text-stone-700 hover:bg-stone-200 lg:hidden dark:text-stone-200 dark:hover:bg-stone-800"
         aria-label="Open menu"
       >
         <Menu className="size-5" />
       </button>
-      <aside className="hidden w-64 shrink-0 bg-stone-950 lg:block">
+      <aside className="hidden w-64 shrink-0 bg-stone-950 print:hidden lg:block">
         <div className="sticky top-0 h-dvh">{content}</div>
       </aside>
       {open && (

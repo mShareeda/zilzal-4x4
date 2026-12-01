@@ -15,7 +15,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="flex min-h-dvh bg-stone-100 text-stone-900 dark:bg-stone-950/95 dark:text-stone-100">
       <Sidebar eventName={settings?.event_name ?? "Zilzal Off Road"} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-stone-200 bg-stone-100/80 px-4 backdrop-blur sm:px-6 dark:border-stone-800 dark:bg-stone-950/80">
+        <header className="sticky top-0 z-20 print:hidden flex h-16 items-center justify-end gap-3 border-b border-stone-200 bg-stone-100/80 px-4 backdrop-blur sm:px-6 dark:border-stone-800 dark:bg-stone-950/80">
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
               <div className="text-sm font-medium leading-tight">{displayName}</div>
