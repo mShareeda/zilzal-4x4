@@ -153,6 +153,7 @@ revoke all on function public.is_member()            from public, anon;
 revoke all on function public.is_admin()             from public, anon;
 revoke all on function public.can_edit()             from public, anon;
 revoke all on function public.claim_membership()     from public, anon;
+revoke all on function public.protect_last_admin()  from public, anon, authenticated; -- trigger only
 grant execute on function public.current_member()      to authenticated;
 grant execute on function public.current_member_role() to authenticated;
 grant execute on function public.is_member()           to authenticated;
