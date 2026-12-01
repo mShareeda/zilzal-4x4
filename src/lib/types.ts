@@ -43,3 +43,31 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   editor: "Can add, change and delete content",
   viewer: "Read-only access",
 };
+
+export type Priority = "low" | "medium" | "high" | "urgent";
+
+export type BoardColumn = {
+  id: string;
+  name: string;
+  position: number;
+  is_done: boolean;
+  created_at: string;
+};
+
+export type Task = {
+  id: string;
+  title: string;
+  description: string | null;
+  column_id: string;
+  position: number;
+  priority: Priority;
+  due_date: string | null; // YYYY-MM-DD
+  assignee_id: string | null;
+  labels: string[];
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+};
+
+export type TeamMember = Pick<Member, "id" | "email" | "full_name" | "avatar_url">;

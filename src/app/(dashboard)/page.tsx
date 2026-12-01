@@ -2,7 +2,9 @@ import Link from "next/link";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { ActivityEntry, EventSettings } from "@/lib/types";
+import type { ActivityEntry, BoardColumn, EventSettings } from "@/lib/types";
+import { PRIORITY_RANK } from "@/lib/tasks";
+import { DueBadge, PriorityBadge } from "@/components/task-badges";
 import { Countdown } from "@/components/countdown";
 import { ActivityFeed } from "@/components/activity-feed";
 import { NAV_ITEMS } from "@/components/nav-items";
@@ -12,11 +14,26 @@ export const metadata = { title: "Overview · Zilzal Off Road" };
 export default async function OverviewPage() {
   const member = await requireMember();
   const supabase = await createClient();
-  const [{ data: settings }, { count: teamCount }, { data: activity }] = await Promise.all([
+  const [{ data: settings }, { count: teamCount }, { data: activity }, { data: columnRows }, { data: taskRows }] = await Promise.all([
     supabase.from("event_settings").select("*").eq("id", 1).maybeSingle<EventSettings>(),
     supabase.from("members").select("id", { count: "exact", head: true }),
     supabase.from("activity_log").select("*").order("created_at", { ascending: false }).limit(15),
+    supabase.from("board_columns").select("id, is_done"),
+    supabase.from("tasks").select("id, title, column_id, priority, due_date, assignee_id"),
   ]);
+
+  const doneColumns = new Set(((columnRows ?? []) as Pick<BoardColumn, "id" | "is_done">[]).filter((c) => c.is_done).map((c) => c.id));
+  const allTasks = taskRows ?? [];
+  const openTasks = allTasks.filter((t) => !doneColumns.has(t.column_id));
+  const today = new Date().toISOString().slice(0, 10);
+  const weekEnd = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+  const overdue = openTasks.filter((t) => t.due_date && t.due_date < today).length;
+  const dueSoon = openTasks.filter((t) => t.due_date && t.due_date >= today && t.due_date <= weekEnd).length;
+  const progress = allTasks.length ? Math.round(((allTasks.length - openTasks.length) / allTasks.length) * 100) : 0;
+  const myTasks = openTasks
+    .filter((t) => t.assignee_id === member.id)
+    .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || PRIORITY_RANK[a.priority as keyof typeof PRIORITY_RANK] - PRIORITY_RANK[b.priority as keyof typeof PRIORITY_RANK])
+    .slice(0, 5);
 
   const firstName = (member.full_name ?? member.email).split(/[\s@]/)[0];
   const eventDate = settings?.event_date ? new Date(settings.event_date) : null;
@@ -67,6 +84,40 @@ export default async function OverviewPage() {
             </p>
           </div>
         </div>
+      </section>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ["Open tasks", openTasks.length, ""],
+          ["Overdue", overdue, overdue ? "text-red-600" : ""],
+          ["Due in 7 days", dueSoon, ""],
+          ["Completed", `${progress}%`, "text-emerald-600"],
+        ].map(([label, value, cls]) => (
+          <Link key={label as string} href="/tasks" className="rounded-xl border border-stone-200 bg-white p-4 hover:border-amber-400 dark:border-stone-800 dark:bg-stone-900">
+            <div className={`text-2xl font-semibold tabular-nums ${cls}`}>{value}</div>
+            <div className="text-xs text-stone-500">{label}</div>
+          </Link>
+        ))}
+      </div>
+
+      <section className="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-semibold">My open tasks</h2>
+          <Link href="/kanban" className="text-sm text-amber-600 hover:underline">Open board</Link>
+        </div>
+        {myTasks.length === 0 ? (
+          <p className="text-sm text-stone-500">Nothing assigned to you right now.</p>
+        ) : (
+          <ul className="divide-y divide-stone-200 dark:divide-stone-800">
+            {myTasks.map((t) => (
+              <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
+                <Link href="/tasks" className="min-w-0 flex-1 truncate font-medium hover:underline">{t.title}</Link>
+                <PriorityBadge priority={t.priority} />
+                <DueBadge due={t.due_date} done={false} />
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">

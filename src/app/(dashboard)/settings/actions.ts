@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { actionError } from "@/lib/action-error";
 import { requireAdmin } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +36,6 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
     revalidatePath("/", "layout");
     return { ok: true };
   } catch (e) {
-    return { error: (e as Error).message };
+    return actionError(e);
   }
 }

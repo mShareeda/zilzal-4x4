@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { actionError } from "@/lib/action-error";
 import { requireAdmin } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { createClient } from "@/lib/supabase/server";
@@ -37,7 +38,7 @@ export async function inviteMember(_prev: ActionState, formData: FormData): Prom
     revalidatePath("/team");
     return { ok: true, message: `${email} can now sign in with Google.` };
   } catch (e) {
-    return { error: (e as Error).message };
+    return actionError(e);
   }
 }
 
@@ -52,7 +53,7 @@ export async function changeRole(memberId: string, role: Role): Promise<ActionSt
     revalidatePath("/team");
     return { ok: true };
   } catch (e) {
-    return { error: (e as Error).message };
+    return actionError(e);
   }
 }
 
@@ -67,6 +68,6 @@ export async function removeMember(memberId: string): Promise<ActionState> {
     revalidatePath("/team");
     return { ok: true };
   } catch (e) {
-    return { error: (e as Error).message };
+    return actionError(e);
   }
 }
