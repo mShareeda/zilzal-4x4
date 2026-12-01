@@ -12,7 +12,7 @@ A team dashboard for planning the **Zilzal Off Road** event. It covers tasks, a 
 | 2 | Tasks + Kanban board (drag & drop, custom columns) | ✅ |
 | 3 | Schedule: project timeline + event-day run-of-show | ✅ |
 | 4 | Meetings: agendas, minutes, decisions, action items → tasks | ✅ |
-| 5 | Documents: Google Drive folder (upload, download, preview, delete) | Planned |
+| 5 | Documents: Google Drive folder (upload, download, preview, delete) | ✅ |
 | 6 | Overview polish, reminders/notifications | Planned |
 
 ## Stack

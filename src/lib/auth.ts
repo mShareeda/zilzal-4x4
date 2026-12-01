@@ -16,6 +16,17 @@ export const requireMember = cache(async (): Promise<Member> => {
   return member;
 });
 
+/** The signed-in team member, or null. Unlike requireMember it never redirects, so API routes can answer 401/403. */
+export async function getMember(): Promise<Member | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data: member } = await supabase.rpc("current_member").maybeSingle<Member>();
+  return member?.id ? member : null;
+}
+
 export async function requireAdmin(): Promise<Member> {
   const member = await requireMember();
   if (member.role !== "admin") throw new Error("Only admins can do this.");

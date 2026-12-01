@@ -78,6 +78,34 @@ Removing someone on the Team page cuts their access right away.
 
 ---
 
+## 6. Documents: connect Google Drive (Phase 5)
+
+The Documents page shows a Google Drive folder inside the dashboard. Files stay in your Drive. The dashboard
+acts through the Google account that owns the folder, and **only ever works inside the folder you choose**.
+
+1. **Enable the Drive API.** Google Cloud → *APIs & Services → Library* → **Google Drive API** → **Enable**.
+2. **Add the Drive permission.** *Google Auth Platform → Data Access → Add or remove scopes* → add
+   `https://www.googleapis.com/auth/drive` → **Update** → **Save**.
+3. **Allow the callback address.** *Google Auth Platform → Clients* → open the web client from step 2 → under
+   **Authorized redirect URIs** add `https://zilzal-4x4.vercel.app/api/drive/callback` (use your own address) → **Save**.
+   The Documents page also shows the exact address to paste.
+4. **Give the server the Google credentials.** Vercel → Project → *Settings → Environment Variables*: add
+   `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (the same client's ID and secret), then **Redeploy**.
+   Do not prefix them with `NEXT_PUBLIC_`, and never put them in chat or the repository.
+5. **Run the database migration** `supabase/migrations/0005_drive.sql` (SQL Editor → paste → Run).
+6. **Connect.** Sign in as an admin → **Documents** → paste the folder link → **Connect Google Drive** → sign in with
+   the account that owns the folder → *Advanced → Go to … (unsafe)* → allow.
+
+**How long does the connection last?** While the Google app is in *Testing* mode, Google ends the connection after
+**7 days** and an admin has to click **Reconnect**. Publishing the app (*Google Auth Platform → Audience → Publish app*)
+removes that limit. The 100-user cap and the "unverified app" warning remain, which is fine for a small team.
+
+**Security notes.** The refresh token is stored encrypted (AES-256-GCM) in the `drive_connection` table; the key is
+derived from `GOOGLE_CLIENT_SECRET`, which exists only in Vercel. If you rotate that secret, an admin must reconnect.
+Deleting in the dashboard moves items to the Drive **trash**, where the Drive owner can restore them for 30 days.
+
+---
+
 ## Local development (optional)
 
 ```bash
