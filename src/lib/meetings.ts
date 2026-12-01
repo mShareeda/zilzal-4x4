@@ -1,3 +1,4 @@
+import { notesPlainText } from "./minutes-shared";
 import { formatDate, formatDateLong, hhmm } from "./schedule";
 import { memberName } from "./tasks";
 import type { Meeting, MeetingAttendee, MeetingItem, TeamMember } from "./types";
@@ -25,7 +26,8 @@ export function minutesAsText(meeting: Meeting, items: MeetingItem[], attendees:
     lines.push("", "AGENDA");
     agenda.forEach((a, i) => lines.push(`${i + 1}. ${a.title}${a.duration_minutes ? ` (${a.duration_minutes} min)` : ""}`));
   }
-  if (meeting.notes?.trim()) lines.push("", "MINUTES", meeting.notes.trim());
+  const minutes = notesPlainText(meeting.notes, meeting.notes_format);
+  if (minutes) lines.push("", "MINUTES", minutes);
 
   const decisions = of("decision");
   if (decisions.length) {

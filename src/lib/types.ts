@@ -99,6 +99,7 @@ export type Meeting = {
   end_time: string | null;
   location: string | null;
   notes: string | null; // the minutes
+  notes_format: "text" | "html"; // plain text (older minutes) or formatted HTML
   created_by: string | null;
   created_at: string;
   updated_at: string;

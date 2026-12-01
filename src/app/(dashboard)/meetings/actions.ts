@@ -5,6 +5,8 @@ import { actionError } from "@/lib/action-error";
 import { requireEditor } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { createClient } from "@/lib/supabase/server";
+import { sanitizeMinutes } from "@/lib/minutes";
+import { isEmptyHtml } from "@/lib/minutes-shared";
 import { toMinutes } from "@/lib/schedule";
 import type { Meeting, MeetingAttendee, MeetingItem, MeetingItemKind, Task } from "@/lib/types";
 
@@ -122,15 +124,20 @@ export async function updateMeeting(id: string, input: MeetingInput): Promise<Me
   }
 }
 
-/** Save the minutes. Refuses if someone else saved in the meantime, so nobody's notes get overwritten silently. */
-export async function saveNotes(id: string, notes: string, expectedUpdatedAt: string): Promise<MeetingActionResult> {
+/**
+ * Save the minutes (formatted HTML from the editor). The server cleans the HTML first, so only the editor's
+ * own formatting is ever stored. Refuses if someone else saved in the meantime, so nobody's notes get overwritten silently.
+ */
+export async function saveNotes(id: string, html: string, expectedUpdatedAt: string): Promise<MeetingActionResult> {
   try {
     const me = await requireEditor();
-    if (notes.length > 50000) return { error: "The minutes are too long (50,000 characters max)." };
+    if (typeof html !== "string" || html.length > 200_000) return { error: "The minutes are too long." };
+    const clean = sanitizeMinutes(html);
+    if (clean.length > 50000) return { error: "The minutes are too long (about 50,000 characters including formatting). Try splitting them into a second document." };
     const db = await createClient();
     const { data, error } = await db
       .from("meetings")
-      .update({ notes: notes.trim() ? notes : null })
+      .update({ notes: isEmptyHtml(clean) ? null : clean, notes_format: "html" })
       .eq("id", id)
       .eq("updated_at", expectedUpdatedAt)
       .select("*")

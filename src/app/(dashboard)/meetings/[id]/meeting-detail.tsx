@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowUp, Calendar, Check, ClipboardCopy, ExternalLink, ListTodo, MapPin, Pencil, Plus, UserPlus, X } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { ghostBtn, inputCls, primaryBtn } from "@/components/ui";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import { useMeetingItems } from "@/components/use-meeting-items";
 import { meetingTimeLabel, minutesAsText } from "@/lib/meetings";
+import { isEmptyHtml, notesToEditorHtml } from "@/lib/minutes-shared";
 import { formatDate, formatDateLong } from "@/lib/schedule";
 import { memberName, positionBetween, todayISO } from "@/lib/tasks";
 import type { Meeting, MeetingAttendee, MeetingItem, MeetingItemKind, TeamMember } from "@/lib/types";
@@ -39,7 +41,7 @@ export function MeetingDetail({ initialMeeting, initialItems, initialAttendees, 
   const [itemDialog, setItemDialog] = useState<MeetingItem | null>(null);
   const [notice, setNotice] = useState<{ text: string; link?: boolean }>();
   const [copied, setCopied] = useState(false);
-  const [draft, setDraft] = useState(initialMeeting.notes ?? "");
+  const [draft, setDraft] = useState(() => notesToEditorHtml(initialMeeting.notes, initialMeeting.notes_format));
   const [, start] = useTransition();
 
   const memberById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
@@ -134,7 +136,7 @@ export function MeetingDetail({ initialMeeting, initialItems, initialAttendees, 
 
   async function copyMinutes() {
     try {
-      await navigator.clipboard.writeText(minutesAsText({ ...meeting, notes: draft }, items, attendees, members));
+      await navigator.clipboard.writeText(minutesAsText({ ...meeting, notes: isEmptyHtml(draft) ? null : draft, notes_format: "html" }, items, attendees, members));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -250,7 +252,7 @@ export function MeetingDetail({ initialMeeting, initialItems, initialAttendees, 
       </section>
 
       {/* Minutes */}
-      <Minutes meeting={meeting} draft={draft} setDraft={setDraft} canEdit={canEdit} onSaved={setMeeting} />
+      <Minutes meeting={meeting} initialHtml={notesToEditorHtml(initialMeeting.notes, initialMeeting.notes_format)} draft={draft} setDraft={setDraft} canEdit={canEdit} onSaved={setMeeting} />
 
       {/* Decisions */}
       <section className={card}>
@@ -385,10 +387,12 @@ function QuickAdd({ kind, members, onAdd }: { kind: MeetingItemKind; members: Te
   );
 }
 
-function Minutes({ meeting, draft, setDraft, canEdit, onSaved }: { meeting: Meeting; draft: string; setDraft: (v: string) => void; canEdit: boolean; onSaved: (m: Meeting) => void }) {
+function Minutes({ meeting, initialHtml, draft, setDraft, canEdit, onSaved }: { meeting: Meeting; initialHtml: string; draft: string; setDraft: (v: string) => void; canEdit: boolean; onSaved: (m: Meeting) => void }) {
+  // `baseline` is the editor's own version of what was loaded or last saved, so "unsaved changes" is exact.
+  const [baseline, setBaseline] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [error, setError] = useState<string>();
-  const dirty = draft !== (meeting.notes ?? "");
+  const dirty = baseline !== null && draft !== baseline;
 
   useEffect(() => {
     if (!dirty) return;
@@ -399,14 +403,16 @@ function Minutes({ meeting, draft, setDraft, canEdit, onSaved }: { meeting: Meet
 
   async function save() {
     if (!dirty || status === "saving") return;
+    const html = draft;
     setStatus("saving");
     setError(undefined);
-    const res = await saveNotes(meeting.id, draft, meeting.updated_at);
+    const res = await saveNotes(meeting.id, html, meeting.updated_at);
     if (res.error || !res.meeting) {
       setStatus("error");
       return setError(res.error ?? "Couldn't save.");
     }
     onSaved(res.meeting);
+    setBaseline(html);
     setStatus("saved");
   }
 
@@ -423,20 +429,27 @@ function Minutes({ meeting, draft, setDraft, canEdit, onSaved }: { meeting: Meet
           </div>
         )}
       </div>
-      <textarea
-        value={draft}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          setStatus("idle");
-        }}
-        onBlur={save}
-        onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === "s" && (e.preventDefault(), save())}
-        readOnly={!canEdit}
-        rows={10}
-        maxLength={50000}
-        placeholder={canEdit ? "Write what was discussed. It saves when you click outside the box, or press Save." : "No minutes written yet."}
-        className={`${inputCls} min-h-48 resize-y leading-relaxed`}
-      />
+      {!canEdit && isEmptyHtml(draft) ? (
+        <p className="text-sm text-stone-500">No minutes written yet.</p>
+      ) : (
+        <div onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s" && (e.preventDefault(), void save())}>
+          <RichTextEditor
+            initialHtml={initialHtml}
+            editable={canEdit}
+            placeholder="Write what was discussed. Use the toolbar for headings, lists and links. It saves when you click outside the box, or press Save."
+            label="Meeting minutes"
+            onReady={(html) => {
+              setBaseline(html);
+              setDraft(html);
+            }}
+            onChange={(html) => {
+              setDraft(html);
+              setStatus("idle");
+            }}
+            onBlur={() => void save()}
+          />
+        </div>
+      )}
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </section>
   );
