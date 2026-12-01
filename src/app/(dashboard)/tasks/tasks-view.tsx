@@ -5,15 +5,18 @@ import { Check, Plus, Search } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DueBadge, LabelChip, PriorityBadge } from "@/components/task-badges";
 import { TaskDialog } from "@/components/task-dialog";
+import { taskPermissions, whyCantMove, type Me } from "@/lib/task-permissions";
 import { useTaskData } from "@/components/use-task-data";
 import { inputCls, primaryBtn } from "@/components/ui";
 import { PRIORITIES, PRIORITY_LABELS, PRIORITY_RANK, addDaysISO, memberName, sortColumns, todayISO } from "@/lib/tasks";
 import type { BoardColumn, Task, TeamMember } from "@/lib/types";
 import { moveTask } from "./actions";
 
-type Props = { initialColumns: BoardColumn[]; initialTasks: Task[]; members: TeamMember[]; meId: string; canEdit: boolean };
+type Props = { initialColumns: BoardColumn[]; initialTasks: Task[]; members: TeamMember[]; me: Me };
 
-export function TasksView({ initialColumns, initialTasks, members, meId, canEdit }: Props) {
+export function TasksView({ initialColumns, initialTasks, members, me }: Props) {
+  const meId = me.id;
+  const canCreate = me.role !== "viewer";
   const { columns, tasks, upsertTask, removeTask } = useTaskData(initialColumns, initialTasks);
   const [dialog, setDialog] = useState<{ task: Task | null } | null>(null);
   const [, start] = useTransition();
@@ -65,6 +68,7 @@ export function TasksView({ initialColumns, initialTasks, members, meId, canEdit
   }, [tasks, colById, q, status, assignee, priority, due, sort, meId, today]);
 
   function toggleDone(task: Task) {
+    if (!taskPermissions(me, task).canMove) return setNotice(whyCantMove(task, members));
     const target = isDone(task) ? sortedColumns.find((c) => !c.is_done) : sortedColumns.find((c) => c.is_done);
     if (!target) return setNotice("Mark one of your board columns as a “done” column first (Kanban → column menu).");
     const last = Math.max(0, ...tasks.filter((t) => t.column_id === target.id).map((t) => t.position));
@@ -103,7 +107,7 @@ export function TasksView({ initialColumns, initialTasks, members, meId, canEdit
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tasks…" className={`${inputCls} pl-9`} />
         </div>
-        {canEdit && (
+        {canCreate && (
           <button onClick={() => setDialog({ task: null })} className={`${primaryBtn} flex items-center gap-1.5`}>
             <Plus className="size-4" /> New task
           </button>
@@ -156,18 +160,20 @@ export function TasksView({ initialColumns, initialTasks, members, meId, canEdit
         {visible.length === 0 && (
           <li className="p-8 text-center text-sm text-stone-500">
             {tasks.length === 0
-              ? canEdit ? "No tasks yet. Click “New task” to add the first one." : "No tasks yet."
+              ? canCreate ? "No tasks yet. Click “New task” to add the first one." : "No tasks yet."
               : filtersActive ? "No tasks match these filters." : "Nothing here."}
           </li>
         )}
         {visible.map((t) => {
           const done = isDone(t);
           const person = t.assignee_id ? memberById.get(t.assignee_id) : undefined;
+          const movable = taskPermissions(me, t).canMove;
           return (
             <li key={t.id} className="flex items-start gap-3 p-3 sm:items-center sm:p-4">
               <button
                 onClick={() => toggleDone(t)}
-                disabled={!canEdit}
+                disabled={!movable}
+                title={movable ? undefined : whyCantMove(t, members)}
                 aria-label={done ? "Reopen task" : "Mark as done"}
                 className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border transition sm:mt-0 ${
                   done ? "border-emerald-500 bg-emerald-500 text-white" : "border-stone-300 hover:border-amber-500 dark:border-stone-600"
@@ -208,7 +214,7 @@ export function TasksView({ initialColumns, initialTasks, members, meId, canEdit
           defaultColumnId={sortedColumns.find((c) => !c.is_done)?.id ?? sortedColumns[0]?.id ?? ""}
           columns={sortedColumns}
           members={members}
-          canEdit={canEdit}
+          me={me}
           onClose={() => setDialog(null)}
           onSaved={upsertTask}
           onDeleted={removeTask}

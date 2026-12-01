@@ -11,7 +11,7 @@ export default async function TasksPage() {
   return (
     <>
       <PageHeader title="Tasks" description="Everything that needs doing before the event." />
-      <TasksView initialColumns={columns} initialTasks={tasks} members={members} meId={me.id} canEdit={me.role !== "viewer"} />
+      <TasksView initialColumns={columns} initialTasks={tasks} members={members} me={{ id: me.id, role: me.role }} />
     </>
   );
 }

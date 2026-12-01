@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { actionError } from "@/lib/action-error";
-import { requireEditor } from "@/lib/auth";
+import { requireAdmin, requireEditor } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { createClient } from "@/lib/supabase/server";
 import { PRIORITIES } from "@/lib/tasks";
@@ -87,11 +87,26 @@ export async function updateTask(id: string, input: TaskInput): Promise<TaskActi
     const parsed = parseInput(input);
     if ("error" in parsed) return { error: parsed.error };
     const db = await createClient();
-    const { data: before } = await db.from("tasks").select("column_id").eq("id", id).maybeSingle();
+    const { data: before } = await db.from("tasks").select("*").eq("id", id).maybeSingle<Task>();
     if (!before) return { error: "That task no longer exists." };
 
-    const moved = before.column_id !== parsed.value.column_id;
-    const patch = moved ? { ...parsed.value, position: await endPosition(db, parsed.value.column_id) } : parsed.value;
+    // Send only what actually changed. The database decides who may change what
+    // (assignee: progress; creator: details), so untouched fields must stay untouched.
+    const v = parsed.value;
+    const patch: Record<string, unknown> = {};
+    if (v.title !== before.title) patch.title = v.title;
+    if (v.description !== (before.description ?? null)) patch.description = v.description;
+    if (v.priority !== before.priority) patch.priority = v.priority;
+    if (v.due_date !== (before.due_date ?? null)) patch.due_date = v.due_date;
+    if (v.assignee_id !== (before.assignee_id ?? null)) patch.assignee_id = v.assignee_id;
+    if (JSON.stringify(v.labels) !== JSON.stringify(before.labels ?? [])) patch.labels = v.labels;
+    const moved = v.column_id !== before.column_id;
+    if (moved) {
+      patch.column_id = v.column_id;
+      patch.position = await endPosition(db, v.column_id);
+    }
+    if (Object.keys(patch).length === 0) return { ok: true, task: before };
+
     const { data, error } = await db.from("tasks").update(patch).eq("id", id).select("*").single<Task>();
     if (error) return { error: error.message };
 
@@ -152,7 +167,7 @@ export async function deleteTask(id: string): Promise<TaskActionResult> {
 }
 
 // ---------------------------------------------------------------------------
-// Board columns
+// Board columns (admins only: deleting a column moves its tasks)
 // ---------------------------------------------------------------------------
 
 function cleanName(name: string) {
@@ -164,7 +179,7 @@ function cleanName(name: string) {
 
 export async function createColumn(name: string): Promise<TaskActionResult> {
   try {
-    const me = await requireEditor();
+    const me = await requireAdmin();
     const clean = cleanName(name);
     if ("error" in clean) return { error: clean.error };
     const db = await createClient();
@@ -187,7 +202,7 @@ export async function updateColumn(
   patch: { name?: string; is_done?: boolean; position?: number },
 ): Promise<TaskActionResult> {
   try {
-    const me = await requireEditor();
+    const me = await requireAdmin();
     const update: Record<string, unknown> = {};
     if (patch.name !== undefined) {
       const clean = cleanName(patch.name);
@@ -215,7 +230,7 @@ export async function updateColumn(
 /** Delete a column. If it still holds tasks, they are moved to `moveToId` first. */
 export async function deleteColumn(id: string, moveToId: string | null): Promise<TaskActionResult> {
   try {
-    const me = await requireEditor();
+    const me = await requireAdmin();
     const db = await createClient();
 
     const { count: columnCount } = await db.from("board_columns").select("id", { count: "exact", head: true });

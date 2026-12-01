@@ -10,8 +10,17 @@ export default async function KanbanPage() {
   const { columns, tasks, members } = await loadTaskData();
   return (
     <>
-      <PageHeader title="Kanban" description="Drag tasks between columns as work moves forward." />
-      <KanbanBoard initialColumns={columns} initialTasks={tasks} members={members} canEdit={me.role !== "viewer"} />
+      <PageHeader
+        title="Kanban"
+        description={
+          me.role === "admin"
+            ? "Drag tasks between columns as work moves forward. As an admin you can move any task."
+            : me.role === "editor"
+              ? "Drag the tasks assigned to you to update their progress. Others' tasks show a lock."
+              : "Where every task stands. Read-only."
+        }
+      />
+      <KanbanBoard initialColumns={columns} initialTasks={tasks} members={members} me={{ id: me.id, role: me.role }} />
     </>
   );
 }

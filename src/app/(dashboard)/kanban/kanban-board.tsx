@@ -17,20 +17,24 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowLeft, ArrowRight, CheckCircle2, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Lock, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { DueBadge, LabelChip, PriorityBadge } from "@/components/task-badges";
 import { TaskDialog } from "@/components/task-dialog";
 import { useTaskData } from "@/components/use-task-data";
 import { ghostBtn, inputCls, primaryBtn } from "@/components/ui";
+import { taskPermissions, whyCantMove, type Me } from "@/lib/task-permissions";
 import { memberName, positionBetween, sortByPosition, sortColumns, todayISO } from "@/lib/tasks";
 import type { BoardColumn, Task, TeamMember } from "@/lib/types";
 import { createColumn, deleteColumn, moveTask, updateColumn } from "../tasks/actions";
 
-type Props = { initialColumns: BoardColumn[]; initialTasks: Task[]; members: TeamMember[]; canEdit: boolean };
+type Props = { initialColumns: BoardColumn[]; initialTasks: Task[]; members: TeamMember[]; me: Me };
 type Items = Record<string, string[]>; // column id -> ordered task ids (only while dragging)
 
-export function KanbanBoard({ initialColumns, initialTasks, members, canEdit }: Props) {
+export function KanbanBoard({ initialColumns, initialTasks, members, me }: Props) {
+  const canCreate = me.role !== "viewer";
+  const isAdmin = me.role === "admin";
+  const canMoveTask = (t: Task) => taskPermissions(me, t).canMove;
   const { columns, tasks, upsertTask, removeTask, upsertColumn, removeColumn } = useTaskData(initialColumns, initialTasks);
   const [dialog, setDialog] = useState<{ task: Task | null; columnId: string } | null>(null);
   const [deleting, setDeleting] = useState<BoardColumn | null>(null);
@@ -108,6 +112,7 @@ export function KanbanBoard({ initialColumns, initialTasks, members, canEdit }: 
     const next = taskById.get(list[index + 1] ?? "")?.position;
     const original = taskById.get(id);
     if (!original) return;
+    if (!canMoveTask(original)) return setNotice(whyCantMove(original, members));
 
     const position = positionBetween(prev, next);
     if (container === original.column_id && position === original.position) return;
@@ -181,7 +186,10 @@ export function KanbanBoard({ initialColumns, initialTasks, members, canEdit }: 
                 key={col.id}
                 column={col}
                 tasks={list}
-                canEdit={canEdit}
+                canCreate={canCreate}
+                isAdmin={isAdmin}
+                canMoveTask={canMoveTask}
+                members={members}
                 isFirst={i === 0}
                 isLast={i === sortedColumns.length - 1}
                 memberById={memberById}
@@ -199,7 +207,7 @@ export function KanbanBoard({ initialColumns, initialTasks, members, canEdit }: 
             );
           })}
 
-          {canEdit && (
+          {isAdmin && (
             <div className="w-72 shrink-0">
               {addingColumn ? (
                 <form onSubmit={addColumn} className="space-y-2 rounded-2xl border border-stone-200 bg-white p-3 dark:border-stone-800 dark:bg-stone-900">
@@ -228,7 +236,7 @@ export function KanbanBoard({ initialColumns, initialTasks, members, canEdit }: 
           defaultColumnId={dialog.columnId}
           columns={sortedColumns}
           members={members}
-          canEdit={canEdit}
+          me={me}
           onClose={() => setDialog(null)}
           onSaved={upsertTask}
           onDeleted={removeTask}
@@ -265,7 +273,10 @@ export function KanbanBoard({ initialColumns, initialTasks, members, canEdit }: 
 type ColumnProps = {
   column: BoardColumn;
   tasks: Task[];
-  canEdit: boolean;
+  canCreate: boolean;
+  isAdmin: boolean;
+  canMoveTask: (t: Task) => boolean;
+  members: TeamMember[];
   isFirst: boolean;
   isLast: boolean;
   memberById: Map<string, TeamMember>;
@@ -278,7 +289,7 @@ type ColumnProps = {
   onDelete: () => void;
 };
 
-function Column({ column, tasks, canEdit, isFirst, isLast, memberById, today, onAdd, onOpen, onRename, onToggleDone, onShift, onDelete }: ColumnProps) {
+function Column({ column, tasks, canCreate, isAdmin, canMoveTask, members, isFirst, isLast, memberById, today, onAdd, onOpen, onRename, onToggleDone, onShift, onDelete }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
   const [menu, setMenu] = useState(false);
 
@@ -291,11 +302,13 @@ function Column({ column, tasks, canEdit, isFirst, isLast, memberById, today, on
         {column.is_done && <CheckCircle2 className="size-4 shrink-0 text-emerald-600" aria-label="Done column" />}
         <span className="rounded-full bg-stone-300/70 px-2 py-0.5 text-xs tabular-nums dark:bg-stone-800">{tasks.length}</span>
         <div className="ml-auto flex items-center">
-          {canEdit && (
+          {canCreate && (
+            <button onClick={onAdd} className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-300/70 dark:hover:bg-stone-800" aria-label={`Add task to ${column.name}`}>
+              <Plus className="size-4" />
+            </button>
+          )}
+          {isAdmin && (
             <>
-              <button onClick={onAdd} className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-300/70 dark:hover:bg-stone-800" aria-label={`Add task to ${column.name}`}>
-                <Plus className="size-4" />
-              </button>
               <div className="relative">
                 <button onClick={() => setMenu((v) => !v)} className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-300/70 dark:hover:bg-stone-800" aria-label={`${column.name} options`}>
                   <MoreHorizontal className="size-4" />
@@ -321,17 +334,17 @@ function Column({ column, tasks, canEdit, isFirst, isLast, memberById, today, on
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
         <div ref={setNodeRef} className={`min-h-16 space-y-2 rounded-xl p-0.5 transition ${isOver ? "bg-amber-500/10" : ""}`}>
           {tasks.map((t) => (
-            <SortableCard key={t.id} task={t} done={column.is_done} canEdit={canEdit} memberById={memberById} today={today} onOpen={() => onOpen(t)} />
+            <SortableCard key={t.id} task={t} done={column.is_done} movable={canMoveTask(t)} lockedReason={canCreate && !canMoveTask(t) ? whyCantMove(t, members) : undefined} memberById={memberById} today={today} onOpen={() => onOpen(t)} />
           ))}
-          {tasks.length === 0 && <p className="px-2 py-4 text-center text-xs text-stone-500 dark:text-stone-400">{canEdit ? "Drop tasks here" : "No tasks"}</p>}
+          {tasks.length === 0 && <p className="px-2 py-4 text-center text-xs text-stone-500 dark:text-stone-400">{canCreate ? "No tasks here yet" : "No tasks"}</p>}
         </div>
       </SortableContext>
     </section>
   );
 }
 
-function SortableCard({ task, done, canEdit, memberById, today, onOpen }: { task: Task; done: boolean; canEdit: boolean; memberById: Map<string, TeamMember>; today: string; onOpen: () => void }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id, disabled: !canEdit });
+function SortableCard({ task, done, movable, lockedReason, memberById, today, onOpen }: { task: Task; done: boolean; movable: boolean; lockedReason?: string; memberById: Map<string, TeamMember>; today: string; onOpen: () => void }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id, disabled: { draggable: !movable, droppable: false } }); // others' cards can't be dragged, but still accept drops
   return (
     <div
       ref={setNodeRef}
@@ -340,16 +353,18 @@ function SortableCard({ task, done, canEdit, memberById, today, onOpen }: { task
       onClick={onOpen}
       {...attributes}
       {...listeners}
+      // A locked card can't be dragged, but it can still be opened to read the details.
+      aria-disabled={false}
     >
-      <CardBody task={task} done={done} memberById={memberById} today={today} />
+      <CardBody task={task} done={done} memberById={memberById} today={today} locked={lockedReason} />
     </div>
   );
 }
 
-function CardBody({ task, done, memberById, today, overlay }: { task: Task; done: boolean; memberById: Map<string, TeamMember>; today: string; overlay?: boolean }) {
+function CardBody({ task, done, memberById, today, overlay, locked }: { task: Task; done: boolean; memberById: Map<string, TeamMember>; today: string; overlay?: boolean; locked?: string }) {
   const person = task.assignee_id ? memberById.get(task.assignee_id) : undefined;
   return (
-    <article className={`cursor-pointer space-y-2 rounded-xl border border-stone-200 bg-white p-3 text-left shadow-sm dark:border-stone-800 dark:bg-stone-950 ${overlay ? "rotate-2 shadow-xl" : "hover:border-amber-400"}`}>
+    <article className={`${locked ? "cursor-default" : "cursor-grab"} space-y-2 rounded-xl border border-stone-200 bg-white p-3 text-left shadow-sm dark:border-stone-800 dark:bg-stone-950 ${overlay ? "rotate-2 shadow-xl" : "hover:border-amber-400"}`}>
       {task.labels.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {task.labels.map((l) => (
@@ -361,9 +376,18 @@ function CardBody({ task, done, memberById, today, overlay }: { task: Task; done
       <div className="flex items-center gap-2">
         <PriorityBadge priority={task.priority} />
         <DueBadge due={task.due_date} done={done} today={today} />
-        {person && (
-          <span className="ml-auto" title={memberName(person)}>
-            <Avatar name={memberName(person)} src={person.avatar_url} size={24} />
+        {(person || locked) && (
+          <span className="ml-auto flex items-center gap-1.5">
+            {locked && (
+              <span title={locked} aria-label={locked} data-locked>
+                <Lock className="size-3.5 text-stone-400" />
+              </span>
+            )}
+            {person && (
+              <span title={memberName(person)}>
+                <Avatar name={memberName(person)} src={person.avatar_url} size={24} />
+              </span>
+            )}
           </span>
         )}
       </div>
