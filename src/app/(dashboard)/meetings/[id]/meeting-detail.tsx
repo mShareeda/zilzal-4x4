@@ -200,7 +200,7 @@ export function MeetingDetail({ initialMeeting, initialItems, initialAttendees, 
                   {a.present && <Check className="size-3.5 text-emerald-600" />}
                 </button>
                 {canEdit && (
-                  <button onClick={() => uninvite(a)} className="text-stone-400 hover:text-red-600" aria-label={`Remove ${memberName(m)}`}><X className="size-3.5" /></button>
+                  <button onClick={() => uninvite(a)} className="text-stone-500 dark:text-stone-400 hover:text-red-600" aria-label={`Remove ${memberName(m)}`}><X className="size-3.5" /></button>
                 )}
               </span>
             );
@@ -233,16 +233,16 @@ export function MeetingDetail({ initialMeeting, initialItems, initialAttendees, 
               <button onClick={() => toggleDone(a)} disabled={!canEdit} aria-label={a.is_done ? "Mark as not covered" : "Mark as covered"} className={`grid size-5 shrink-0 place-items-center rounded-full border ${a.is_done ? "border-emerald-500 bg-emerald-500 text-white" : "border-stone-300 hover:border-amber-500 dark:border-stone-600"} disabled:cursor-not-allowed`}>
                 {a.is_done && <Check className="size-3.5" />}
               </button>
-              <span className="w-5 text-sm tabular-nums text-stone-400">{i + 1}.</span>
-              <button onClick={() => setItemDialog(a)} className={`min-w-0 flex-1 text-left ${a.is_done ? "text-stone-400 line-through" : ""}`}>
+              <span className="w-5 text-sm tabular-nums text-stone-500 dark:text-stone-400">{i + 1}.</span>
+              <button onClick={() => setItemDialog(a)} className={`min-w-0 flex-1 text-left ${a.is_done ? "text-stone-500 dark:text-stone-400 line-through" : ""}`}>
                 <span className="block font-medium">{a.title}</span>
                 {a.details && <span className="block truncate text-sm text-stone-500">{a.details}</span>}
               </button>
               {a.duration_minutes && <span className="text-xs tabular-nums text-stone-500">{a.duration_minutes} min</span>}
               {canEdit && (
                 <span className="flex">
-                  <button onClick={() => shift(a, -1)} disabled={i === 0} className="rounded p-1 text-stone-400 hover:text-stone-900 disabled:opacity-30 dark:hover:text-white" aria-label="Move up"><ArrowUp className="size-4" /></button>
-                  <button onClick={() => shift(a, 1)} disabled={i === agenda.length - 1} className="rounded p-1 text-stone-400 hover:text-stone-900 disabled:opacity-30 dark:hover:text-white" aria-label="Move down"><ArrowDown className="size-4" /></button>
+                  <button onClick={() => shift(a, -1)} disabled={i === 0} className="rounded p-1 text-stone-500 dark:text-stone-400 hover:text-stone-900 disabled:opacity-30 dark:hover:text-white" aria-label="Move up"><ArrowUp className="size-4" /></button>
+                  <button onClick={() => shift(a, 1)} disabled={i === agenda.length - 1} className="rounded p-1 text-stone-500 dark:text-stone-400 hover:text-stone-900 disabled:opacity-30 dark:hover:text-white" aria-label="Move down"><ArrowDown className="size-4" /></button>
                 </span>
               )}
             </li>
@@ -292,7 +292,7 @@ export function MeetingDetail({ initialMeeting, initialItems, initialAttendees, 
                   {done && <Check className="size-3.5" />}
                 </button>
                 <button onClick={() => setItemDialog(a)} className="min-w-48 flex-1 text-left">
-                  <span className={`block font-medium ${done ? "text-stone-400 line-through" : ""}`}>{a.title}</span>
+                  <span className={`block font-medium ${done ? "text-stone-500 dark:text-stone-400 line-through" : ""}`}>{a.title}</span>
                   <span className="flex flex-wrap items-center gap-x-3 text-xs text-stone-500">
                     {person && <span>{memberName(person)}</span>}
                     {a.due_date && <span className={overdue ? "font-medium text-red-600" : ""}>{overdue ? "Overdue · " : "Due "}{formatDate(a.due_date)}</span>}

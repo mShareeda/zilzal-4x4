@@ -162,7 +162,7 @@ export function DayPlanner({ slots, members, eventDay, day, onDayChange, canEdit
             <div className="flex">
               <div className="relative w-14 shrink-0 border-r border-stone-200 dark:border-stone-800" style={{ height }}>
                 {hours.slice(0, -1).map((h) => (
-                  <span key={h} className="absolute right-2 -translate-y-1/2 text-xs tabular-nums text-stone-400" style={{ top: (h - startHour) * PX_PER_HOUR, display: h === startHour ? "none" : undefined }}>
+                  <span key={h} className="absolute right-2 -translate-y-1/2 text-xs tabular-nums text-stone-500 dark:text-stone-400" style={{ top: (h - startHour) * PX_PER_HOUR, display: h === startHour ? "none" : undefined }}>
                     {String(h).padStart(2, "0")}:00
                   </span>
                 ))}

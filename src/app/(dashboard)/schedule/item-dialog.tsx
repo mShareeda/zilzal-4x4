@@ -87,7 +87,7 @@ export function ItemDialog({ kind, item, defaults, members, canEdit, onClose, on
               <input type="date" required value={form.start_date} onChange={(e) => set("start_date", e.target.value)} disabled={!canEdit} className={inputCls} />
             </label>
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium">Until <span className="font-normal text-stone-400">(optional)</span></span>
+              <span className="text-sm font-medium">Until <span className="font-normal text-stone-500 dark:text-stone-400">(optional)</span></span>
               <input type="date" min={form.start_date} value={form.end_date} onChange={(e) => set("end_date", e.target.value)} disabled={!canEdit} className={inputCls} />
             </label>
           </div>
@@ -102,7 +102,7 @@ export function ItemDialog({ kind, item, defaults, members, canEdit, onClose, on
               <input type="time" required step={300} value={form.start_time} onChange={(e) => set("start_time", e.target.value)} disabled={!canEdit} className={inputCls} />
             </label>
             <label className="block space-y-1.5">
-              <span className="text-sm font-medium">Ends <span className="font-normal text-stone-400">(optional)</span></span>
+              <span className="text-sm font-medium">Ends <span className="font-normal text-stone-500 dark:text-stone-400">(optional)</span></span>
               <input type="time" step={300} value={form.end_time} onChange={(e) => set("end_time", e.target.value)} disabled={!canEdit} className={inputCls} />
             </label>
           </div>

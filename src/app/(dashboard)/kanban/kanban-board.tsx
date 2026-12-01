@@ -323,7 +323,7 @@ function Column({ column, tasks, canEdit, isFirst, isLast, memberById, today, on
           {tasks.map((t) => (
             <SortableCard key={t.id} task={t} done={column.is_done} canEdit={canEdit} memberById={memberById} today={today} onOpen={() => onOpen(t)} />
           ))}
-          {tasks.length === 0 && <p className="px-2 py-4 text-center text-xs text-stone-400">{canEdit ? "Drop tasks here" : "No tasks"}</p>}
+          {tasks.length === 0 && <p className="px-2 py-4 text-center text-xs text-stone-500 dark:text-stone-400">{canEdit ? "Drop tasks here" : "No tasks"}</p>}
         </div>
       </SortableContext>
     </section>
@@ -357,7 +357,7 @@ function CardBody({ task, done, memberById, today, overlay }: { task: Task; done
           ))}
         </div>
       )}
-      <h3 className={`text-sm font-medium leading-snug ${done ? "text-stone-400 line-through" : ""}`}>{task.title}</h3>
+      <h3 className={`text-sm font-medium leading-snug ${done ? "text-stone-500 dark:text-stone-400 line-through" : ""}`}>{task.title}</h3>
       <div className="flex items-center gap-2">
         <PriorityBadge priority={task.priority} />
         <DueBadge due={task.due_date} done={done} today={today} />

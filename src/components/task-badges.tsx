@@ -24,7 +24,7 @@ export function DueBadge({ due, done, today }: { due: string | null; done: boole
   if (!due) return null;
   const state = dueState(due, done, today) ?? "later";
   return (
-    <span className={`inline-flex items-center gap-1 text-xs ${done ? "text-stone-400" : DUE_STYLES[state]}`}>
+    <span className={`inline-flex items-center gap-1 text-xs ${done ? "text-stone-500 dark:text-stone-400" : DUE_STYLES[state]}`}>
       <CalendarDays className="size-3.5" />
       {state === "overdue" ? "Overdue · " : state === "today" ? "Today · " : ""}
       {formatDue(due)}

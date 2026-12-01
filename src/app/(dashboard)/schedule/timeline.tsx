@@ -157,7 +157,7 @@ function MilestoneRow({ item, today, person, canEdit, onOpen, onToggle }: { item
       </button>
       <span className="w-16 shrink-0 text-sm tabular-nums text-stone-500">{formatDateRange(item.start_date, item.end_date)}</span>
       <button onClick={onOpen} className="min-w-0 flex-1 space-y-1 text-left">
-        <div className={`font-medium ${item.is_done ? "text-stone-400 line-through" : ""}`}>{item.title}</div>
+        <div className={`font-medium ${item.is_done ? "text-stone-500 dark:text-stone-400 line-through" : ""}`}>{item.title}</div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-stone-500">
           {overdue && <span className="font-medium text-red-600">Overdue · {relativeDays(today, end)}</span>}
           {ongoing && <span className="font-medium text-amber-600">In progress · ends {relativeDays(today, end)}</span>}

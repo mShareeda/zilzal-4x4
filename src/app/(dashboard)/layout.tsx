@@ -2,13 +2,19 @@ import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/sidebar";
 import { Avatar } from "@/components/avatar";
+import { ThemeSwitcher } from "@/components/theme-switcher";
+import { isThemePref } from "@/lib/theme";
 import { RoleBadge } from "@/components/role-badge";
 import { LogOut } from "lucide-react";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const member = await requireMember();
   const supabase = await createClient();
-  const { data: settings } = await supabase.from("event_settings").select("event_name").eq("id", 1).maybeSingle();
+  const [{ data: settings }, { data: prefs }] = await Promise.all([
+    supabase.from("event_settings").select("event_name").eq("id", 1).maybeSingle(),
+    supabase.from("member_preferences").select("theme").eq("member_id", member.id).maybeSingle(),
+  ]);
+  const theme = isThemePref(prefs?.theme) ? prefs.theme : "system";
   const displayName = member.full_name ?? member.email;
 
   return (
@@ -17,6 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 print:hidden flex h-16 items-center justify-end gap-3 border-b border-stone-200 bg-stone-100/80 px-4 backdrop-blur sm:px-6 dark:border-stone-800 dark:bg-stone-950/80">
           <div className="flex items-center gap-3">
+            <ThemeSwitcher initial={theme} />
             <div className="hidden text-right sm:block">
               <div className="text-sm font-medium leading-tight">{displayName}</div>
               <RoleBadge role={member.role} />

@@ -153,7 +153,7 @@ export function DocumentsView({ path, files, truncated, rootId, canEdit, isAdmin
       <nav aria-label="Folder path" className="flex flex-wrap items-center gap-1 text-sm">
         {path.map((step, i) => (
           <span key={step.id} className="flex items-center gap-1">
-            {i > 0 && <ChevronRight className="size-4 text-stone-400" />}
+            {i > 0 && <ChevronRight className="size-4 text-stone-500 dark:text-stone-400" />}
             {i === path.length - 1 ? (
               <span className="font-semibold">{step.name}</span>
             ) : (
@@ -167,7 +167,7 @@ export function DocumentsView({ path, files, truncated, rootId, canEdit, isAdmin
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-48 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search in this folder…" className={`${inputCls} pl-9`} />
         </div>
         {canEdit && (
@@ -217,7 +217,7 @@ export function DocumentsView({ path, files, truncated, rootId, canEdit, isAdmin
                   {f.modifiedTime ? new Date(f.modifiedTime).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""}
                 </span>
                 <div className="relative">
-                  <button onClick={() => setMenu(menu === f.id ? null : f.id)} className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-200 hover:text-stone-900 dark:hover:bg-stone-700 dark:hover:text-white" aria-label={`Options for ${f.name}`}>
+                  <button onClick={() => setMenu(menu === f.id ? null : f.id)} className="rounded-lg p-1.5 text-stone-500 dark:text-stone-400 hover:bg-stone-200 hover:text-stone-900 dark:hover:bg-stone-700 dark:hover:text-white" aria-label={`Options for ${f.name}`}>
                     <MoreHorizontal className="size-4" />
                   </button>
                   {menu === f.id && (

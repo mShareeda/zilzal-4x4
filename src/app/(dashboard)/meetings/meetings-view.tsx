@@ -55,7 +55,7 @@ function Loaded({ meetings, members, canEdit }: Props) {
           ))}
         </div>
         <div className="relative min-w-48 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search meetings…" className={`${inputCls} pl-9`} />
         </div>
         {canEdit && (

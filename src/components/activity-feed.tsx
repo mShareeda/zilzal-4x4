@@ -42,7 +42,7 @@ export function ActivityFeed({ initial }: { initial: ActivityEntry[] }) {
             <span className="font-medium">{item.actor_name ?? "Someone"}</span>{" "}
             <span className="text-stone-600 dark:text-stone-300">{item.summary}</span>
           </div>
-          <time className="shrink-0 text-xs text-stone-400" dateTime={item.created_at}>
+          <time className="shrink-0 text-xs text-stone-500 dark:text-stone-400" dateTime={item.created_at}>
             {timeAgo(item.created_at)}
           </time>
         </li>

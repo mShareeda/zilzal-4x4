@@ -33,7 +33,7 @@ export default async function TeamPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate font-medium">{name}</span>
-                      {m.id === me.id && <span className="text-xs text-stone-400">(you)</span>}
+                      {m.id === me.id && <span className="text-xs text-stone-500 dark:text-stone-400">(you)</span>}
                       {!m.user_id && (
                         <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-500 dark:bg-stone-800">
                           Invited, not signed in yet

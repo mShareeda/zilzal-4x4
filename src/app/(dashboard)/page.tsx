@@ -187,7 +187,7 @@ export default async function OverviewPage() {
                   >
                     <Icon className="size-4 text-amber-600" />
                     <span className="flex-1">{item.label}</span>
-                    {item.phase && <span className="text-xs text-stone-400">Phase {item.phase}</span>}
+                    {item.phase && <span className="text-xs text-stone-500 dark:text-stone-400">Phase {item.phase}</span>}
                   </Link>
                 </li>
               );

@@ -100,7 +100,7 @@ export function TasksView({ initialColumns, initialTasks, members, meId, canEdit
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-48 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-500 dark:text-stone-400" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tasks…" className={`${inputCls} pl-9`} />
         </div>
         {canEdit && (
@@ -176,7 +176,7 @@ export function TasksView({ initialColumns, initialTasks, members, meId, canEdit
                 {done && <Check className="size-3.5" />}
               </button>
               <button onClick={() => setDialog({ task: t })} className="min-w-0 flex-1 space-y-1.5 text-left">
-                <div className={`truncate font-medium ${done ? "text-stone-400 line-through" : ""}`}>{t.title}</div>
+                <div className={`truncate font-medium ${done ? "text-stone-500 dark:text-stone-400 line-through" : ""}`}>{t.title}</div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="rounded bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600 dark:bg-stone-800 dark:text-stone-300">
                     {colById.get(t.column_id)?.name ?? "—"}
@@ -197,7 +197,7 @@ export function TasksView({ initialColumns, initialTasks, members, meId, canEdit
           );
         })}
       </ul>
-      <p className="text-xs text-stone-400">
+      <p className="text-xs text-stone-500 dark:text-stone-400">
         Showing {visible.length} of {tasks.length} task{tasks.length === 1 ? "" : "s"}
       </p>
 

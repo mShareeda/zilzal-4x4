@@ -37,7 +37,7 @@ export function MemberActions({ memberId, name, role }: { memberId: string; name
               setError(res.error);
             });
           }}
-          className="rounded-lg p-2 text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+          className="rounded-lg p-2 text-stone-500 dark:text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
           title="Remove from team"
           aria-label={`Remove ${name}`}
         >
