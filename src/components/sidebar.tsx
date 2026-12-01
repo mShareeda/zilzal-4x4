@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, Mountain, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { BrandLogo } from "./brand-logo";
 import { ADMIN_NAV_ITEMS, NAV_ITEMS, type NavItem } from "./nav-items";
 
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
@@ -36,14 +37,9 @@ export function Sidebar({ eventName }: { eventName: string }) {
 
   const content = (
     <div className="flex h-full flex-col gap-6 p-4">
-      <Link href="/" className="flex items-center gap-3 px-1">
-        <span className="grid size-9 place-items-center rounded-lg bg-amber-500 text-stone-950">
-          <Mountain className="size-5" />
-        </span>
-        <span className="min-w-0">
-          <span className="block truncate font-semibold text-white">{eventName}</span>
-          <span className="block text-xs text-stone-400">Project dashboard</span>
-        </span>
+      <Link href="/" aria-label={`${eventName}: go to the overview`} className="block px-1 pt-1">
+        <BrandLogo width={184} className="mx-auto" />
+        <span className="mt-1 block text-center text-xs text-stone-400">Project dashboard</span>
       </Link>
       <nav className="flex flex-col gap-1">
         {NAV_ITEMS.map((item) => (

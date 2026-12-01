@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Flag, LayoutGrid, List, MapPin, Printer } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { BrandLogo } from "@/components/brand-logo";
 import { inputCls } from "@/components/ui";
 import { fromMinutes, formatDate, formatDateLong, hhmm, layoutDay, slotRange, sortSlots } from "@/lib/schedule";
 import { memberName, todayISO } from "@/lib/tasks";
@@ -147,7 +148,10 @@ export function DayPlanner({ slots, members, eventDay, day, onDayChange, canEdit
         </button>
       </div>
 
-      <h2 className="hidden text-xl font-semibold print:block">Zilzal Off Road · {formatDateLong(day)}</h2>
+      <div className="hidden items-center gap-4 print:flex">
+        <BrandLogo width={110} eager />
+        <h2 className="text-xl font-semibold">Zilzal Off Road · {formatDateLong(day)}</h2>
+      </div>
 
       {notice && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200" role="status">
