@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     response_type: "code",
     scope: DRIVE_SCOPE,
     access_type: "offline", // gives us a refresh token, so the connection lasts
-    prompt: "consent",
+    prompt: "select_account consent", // always ask which Google account, so the wrong one is never picked silently
     state,
   }).toString();
 
