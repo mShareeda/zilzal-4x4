@@ -2,11 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/setup"];
+// Pages anyone may open without signing in. /privacy and /terms are required by Google for the sign-in consent screen.
+const PUBLIC_PATHS = ["/login", "/auth", "/setup", "/privacy", "/terms"];
+// The file Google Search Console asks you to host to prove you own the site (google1234abcd.html).
+const GOOGLE_SITE_VERIFICATION_FILE = /^\/google[a-z0-9]+\.html$/i;
 
 export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)) || GOOGLE_SITE_VERIFICATION_FILE.test(pathname);
 
   if (!isSupabaseConfigured) {
     if (isPublic) return NextResponse.next();

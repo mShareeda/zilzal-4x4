@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   title: "Zilzal Off Road",
   description,
   robots: { index: false, follow: false },
+  // Lets you prove to Google Search Console that you own this site (HTML tag method). Set GOOGLE_SITE_VERIFICATION in Vercel.
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
   openGraph: {
     type: "website",
     siteName: "Zilzal Off Road",

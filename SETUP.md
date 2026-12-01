@@ -106,6 +106,31 @@ Deleting in the dashboard moves items to the Drive **trash**, where the Drive ow
 
 ---
 
+## 7. Publish the Google app (optional, removes the weekly Drive reconnect)
+
+In *Testing* mode Google ends the Drive connection every 7 days and only lets listed test users sign in.
+Publishing removes both limits. Google first needs a home page, privacy policy and terms on a domain you
+own, which the dashboard already serves publicly:
+
+| Google asks for | Use |
+|---|---|
+| Application home page | `https://zilzal-4x4.vercel.app/login` |
+| Privacy policy link | `https://zilzal-4x4.vercel.app/privacy` |
+| Terms of service link | `https://zilzal-4x4.vercel.app/terms` |
+| Authorized domain | `zilzal-4x4.vercel.app` (your exact address, not `vercel.app`) |
+
+1. **Prove you own the address.** In [Google Search Console](https://search.google.com/search-console) add a
+   *URL prefix* property for `https://zilzal-4x4.vercel.app/`.
+   - *HTML tag* method: copy the `content="…"` value, add it in Vercel as `GOOGLE_SITE_VERIFICATION`, redeploy, then click **Verify**.
+   - If that fails, use the *HTML file* method instead. Download the `google….html` file and add it to the `public/` folder; the app already lets it through without sign-in.
+2. *Google Auth Platform → Branding*: enter the three links and the authorized domain above, then **Save**.
+3. *Google Auth Platform → Audience* → **Publish app**.
+4. Sign in to the dashboard as an admin → **Documents** → reconnect Drive once, so the new connection is long-lasting.
+
+Optional: set `CONTACT_EMAIL` in Vercel to show a contact address on the Privacy and Terms pages.
+
+---
+
 ## Local development (optional)
 
 ```bash

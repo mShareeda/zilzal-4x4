@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { GoogleSignInButton } from "./google-button";
 
@@ -17,7 +18,10 @@ export default async function LoginPage({
           <BrandLogo width={260} priority className="mx-auto" />
           <p className="mt-1 text-sm text-stone-400">Project dashboard</p>
         </div>
-        <p className="mb-6 text-sm text-stone-300">
+        <p className="mb-2 text-sm text-stone-300">
+          The Zilzal Off Road dashboard is a private tool the event&apos;s organising team uses to plan tasks, the schedule, meetings and shared documents.
+        </p>
+        <p className="mb-6 text-sm text-stone-400">
           Sign in with the Google account your team admin invited.
         </p>
         {error && (
@@ -26,6 +30,10 @@ export default async function LoginPage({
           </p>
         )}
         <GoogleSignInButton next={next} />
+        <p className="mt-5 flex justify-center gap-4 text-xs text-stone-500">
+          <Link href="/privacy" className="hover:text-stone-300 hover:underline">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-stone-300 hover:underline">Terms of Service</Link>
+        </p>
       </div>
     </main>
   );
