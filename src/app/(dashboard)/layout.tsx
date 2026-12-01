@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/sidebar";
 import { Avatar } from "@/components/avatar";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { PageShell } from "@/components/page-shell";
 import { isThemePref } from "@/lib/theme";
 import { RoleBadge } from "@/components/role-badge";
 import { LogOut } from "lucide-react";
@@ -40,7 +41,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </form>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:py-8">{children}</main>
+        <PageShell>{children}</PageShell>
       </div>
     </div>
   );

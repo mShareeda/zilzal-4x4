@@ -29,6 +29,9 @@ import type { BoardColumn, Task, TeamMember } from "@/lib/types";
 import { createColumn, deleteColumn, moveTask, updateColumn } from "../tasks/actions";
 
 type Props = { initialColumns: BoardColumn[]; initialTasks: Task[]; members: TeamMember[]; me: Me };
+// A colour accent for each column header: green for "done" columns, otherwise cycling through a palette.
+const ACCENTS = ["bg-stone-400", "bg-amber-500", "bg-violet-500", "bg-sky-500", "bg-rose-500", "bg-teal-500"];
+
 type Items = Record<string, string[]>; // column id -> ordered task ids (only while dragging)
 
 export function KanbanBoard({ initialColumns, initialTasks, members, me }: Props) {
@@ -177,8 +180,27 @@ export function KanbanBoard({ initialColumns, initialTasks, members, me }: Props
         </p>
       )}
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-stone-500 dark:text-stone-400">
+          {tasks.length} task{tasks.length === 1 ? "" : "s"}
+          {canCreate && ` · ${tasks.filter((t) => t.assignee_id === me.id).length} assigned to you`}
+        </p>
+        {isAdmin &&
+          (addingColumn ? (
+            <form onSubmit={addColumn} className="flex items-center gap-2">
+              <input autoFocus value={newColumnName} onChange={(e) => setNewColumnName(e.target.value)} maxLength={60} placeholder="Column name" className={`${inputCls} !w-48`} />
+              <button className={primaryBtn}>Add</button>
+              <button type="button" onClick={() => setAddingColumn(false)} className={ghostBtn}>Cancel</button>
+            </form>
+          ) : (
+            <button onClick={() => setAddingColumn(true)} className={`${ghostBtn} flex items-center gap-1.5`}>
+              <Plus className="size-4" /> Add column
+            </button>
+          ))}
+      </div>
+
       <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={cancelDrag}>
-        <div className="-mx-4 flex items-start gap-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
+        <div className="-mx-4 flex snap-x items-start gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6">
           {sortedColumns.map((col, i) => {
             const list = tasksIn(col.id);
             return (
@@ -186,6 +208,7 @@ export function KanbanBoard({ initialColumns, initialTasks, members, me }: Props
                 key={col.id}
                 column={col}
                 tasks={list}
+                accent={col.is_done ? "bg-emerald-500" : ACCENTS[sortedColumns.filter((c, j) => j < i && !c.is_done).length % ACCENTS.length]}
                 canCreate={canCreate}
                 isAdmin={isAdmin}
                 canMoveTask={canMoveTask}
@@ -207,23 +230,6 @@ export function KanbanBoard({ initialColumns, initialTasks, members, me }: Props
             );
           })}
 
-          {isAdmin && (
-            <div className="w-72 shrink-0">
-              {addingColumn ? (
-                <form onSubmit={addColumn} className="space-y-2 rounded-2xl border border-stone-200 bg-white p-3 dark:border-stone-800 dark:bg-stone-900">
-                  <input autoFocus value={newColumnName} onChange={(e) => setNewColumnName(e.target.value)} maxLength={60} placeholder="Column name" className={inputCls} />
-                  <div className="flex gap-2">
-                    <button className={primaryBtn}>Add</button>
-                    <button type="button" onClick={() => setAddingColumn(false)} className={ghostBtn}>Cancel</button>
-                  </div>
-                </form>
-              ) : (
-                <button onClick={() => setAddingColumn(true)} className="flex w-full items-center gap-2 rounded-2xl border border-dashed border-stone-300 p-3 text-sm text-stone-500 hover:border-amber-500 hover:text-stone-900 dark:border-stone-700 dark:hover:text-white">
-                  <Plus className="size-4" /> Add column
-                </button>
-              )}
-            </div>
-          )}
         </div>
 
         <DragOverlay>{activeTask && <CardBody task={activeTask} memberById={memberById} today={today} done={columns.find((c) => c.id === activeTask.column_id)?.is_done ?? false} overlay />}</DragOverlay>
@@ -273,6 +279,7 @@ export function KanbanBoard({ initialColumns, initialTasks, members, me }: Props
 type ColumnProps = {
   column: BoardColumn;
   tasks: Task[];
+  accent: string;
   canCreate: boolean;
   isAdmin: boolean;
   canMoveTask: (t: Task) => boolean;
@@ -289,16 +296,17 @@ type ColumnProps = {
   onDelete: () => void;
 };
 
-function Column({ column, tasks, canCreate, isAdmin, canMoveTask, members, isFirst, isLast, memberById, today, onAdd, onOpen, onRename, onToggleDone, onShift, onDelete }: ColumnProps) {
+function Column({ column, tasks, accent, canCreate, isAdmin, canMoveTask, members, isFirst, isLast, memberById, today, onAdd, onOpen, onRename, onToggleDone, onShift, onDelete }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
   const [menu, setMenu] = useState(false);
 
   const item = "flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-stone-100 disabled:opacity-40 dark:hover:bg-stone-800";
 
   return (
-    <section className="w-72 shrink-0 rounded-2xl bg-stone-200/60 p-2.5 dark:bg-stone-900/70">
-      <header className="mb-2 flex items-center gap-2 px-1.5 pt-1">
-        <h2 className="truncate text-sm font-semibold">{column.name}</h2>
+    <section className="min-w-[78vw] max-w-[28rem] flex-1 basis-0 snap-start rounded-2xl bg-stone-200/60 p-2.5 sm:min-w-[13.5rem] dark:bg-stone-900/70">
+      <div className={`mx-1 mb-2.5 h-1 rounded-full ${accent}`} aria-hidden />
+      <header className="mb-2 flex items-center gap-2 px-1.5">
+        <h2 className="truncate text-sm font-semibold" title={column.name}>{column.name}</h2>
         {column.is_done && <CheckCircle2 className="size-4 shrink-0 text-emerald-600" aria-label="Done column" />}
         <span className="rounded-full bg-stone-300/70 px-2 py-0.5 text-xs tabular-nums dark:bg-stone-800">{tasks.length}</span>
         <div className="ml-auto flex items-center">
@@ -332,7 +340,7 @@ function Column({ column, tasks, canCreate, isAdmin, canMoveTask, members, isFir
       </header>
 
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className={`min-h-16 space-y-2 rounded-xl p-0.5 transition ${isOver ? "bg-amber-500/10" : ""}`}>
+        <div ref={setNodeRef} className={`max-h-[calc(100dvh-22rem)] min-h-16 space-y-2 overflow-y-auto rounded-xl p-0.5 transition ${isOver ? "bg-amber-500/10" : ""}`}>
           {tasks.map((t) => (
             <SortableCard key={t.id} task={t} done={column.is_done} movable={canMoveTask(t)} lockedReason={canCreate && !canMoveTask(t) ? whyCantMove(t, members) : undefined} memberById={memberById} today={today} onOpen={() => onOpen(t)} />
           ))}
