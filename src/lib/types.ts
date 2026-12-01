@@ -90,3 +90,36 @@ export type ScheduleItem = {
   created_at: string;
   updated_at: string;
 };
+
+export type Meeting = {
+  id: string;
+  title: string;
+  meeting_date: string; // YYYY-MM-DD
+  start_time: string | null; // "HH:MM:SS"
+  end_time: string | null;
+  location: string | null;
+  notes: string | null; // the minutes
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MeetingItemKind = "agenda" | "decision" | "action";
+
+export type MeetingItem = {
+  id: string;
+  meeting_id: string;
+  kind: MeetingItemKind;
+  title: string;
+  details: string | null;
+  position: number;
+  duration_minutes: number | null; // agenda only
+  assignee_id: string | null; // action only
+  due_date: string | null; // action only
+  task_id: string | null; // action only: the task created from it
+  is_done: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MeetingAttendee = { meeting_id: string; member_id: string; present: boolean };
